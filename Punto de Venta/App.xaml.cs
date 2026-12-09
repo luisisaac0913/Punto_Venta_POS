@@ -15,6 +15,7 @@ namespace Punto_de_Venta
     public partial class App : Application
     {
         public static ServidorLocal? ServidorWeb { get; private set; }
+        public static TelemetryService? Telemetry { get; private set; }
         private static Mutex? _singleInstanceMutex;
         public bool IsDarkMode { get; private set; }
 
@@ -29,6 +30,7 @@ namespace Punto_de_Venta
                 if (!ServidorWeb.EstaCorriendo)
                 {
                     await ServidorWeb.IniciarAsync();
+                    Telemetry?.TrackFeature("servidor_local");
                 }
             }
             catch
@@ -100,6 +102,8 @@ namespace Punto_de_Venta
             QuestPDF.Settings.ThrowOnMissingFontFamilies = false;
             DatabaseHelper.InicializarBaseDeDatos();
             DatabaseHelper.ActualizarEsquemaVentas();
+            Telemetry = new TelemetryService(LicenciaService.ObtenerIdentificadorHardware, LicenciaService.EsPremium);
+            Telemetry.Start();
             AppConfig config = new AppConfig();
             try
             {
@@ -130,6 +134,19 @@ namespace Punto_de_Venta
             }
 
             _ = Task.Run(async () => await ActualizadorServicio.EjecutarActualizacionSilenciosaAsync());
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            try
+            {
+                Telemetry?.StopAndFlush(TimeSpan.FromMilliseconds(1500));
+                Telemetry?.Dispose();
+            }
+            catch
+            {
+            }
+            base.OnExit(e);
         }
 
         public void SetDarkMode(bool isDark)

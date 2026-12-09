@@ -240,6 +240,7 @@ namespace Punto_de_Venta.Servicios
                 var config = AppConfig.Load();
                 config.UltimoRespaldoDriveFecha = DateTime.Now;
                 config.Save();
+                App.Telemetry?.TrackFeature("respaldo_drive");
             }
             catch (Exception ex)
             {

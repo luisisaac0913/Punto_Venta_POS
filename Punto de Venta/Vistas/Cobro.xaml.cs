@@ -379,6 +379,8 @@ namespace Punto_de_Venta.Vistas
                     return;
                 }
 
+                App.Telemetry?.TrackFeature("bascula_f8");
+
                 ScaleProductNameText.Text = $"{_itemEnPesaje.Nombre}";
                 ScalePricePerKgText.Text = $"{_itemEnPesaje.Precio.ToString("C2", CultureInfo.GetCultureInfo("es-MX"))} / kg";
 
@@ -1895,6 +1897,7 @@ namespace Punto_de_Venta.Vistas
                 };
 
                 VentaDB.RegistrarFiadoConStock(sale, Array.Empty<Producto>(), new[] { targetDebtor });
+                App.Telemetry?.TrackFeature("fiado_usado");
 
                 foreach (var cartItem in Cart)
                 {
@@ -2217,6 +2220,7 @@ namespace Punto_de_Venta.Vistas
                 {
                     VentaDB.RegistrarVentaConStock(sale, Array.Empty<Producto>());
                 });
+                App.Telemetry?.TrackFeature("venta_completada");
 
                 int saleId = sale.Id;
                 foreach (var cartItem in Cart)
