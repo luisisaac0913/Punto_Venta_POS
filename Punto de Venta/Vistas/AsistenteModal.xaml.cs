@@ -536,6 +536,7 @@ namespace Punto_de_Venta.Vistas
             BtnEnviar.IsEnabled = false;
             BtnEnviar.Content = "Pensando...";
             PromptBox.Clear();
+            App.Telemetry?.TrackFeature("asistente_ia_f12");
 
             AgregarMensajeVisual("Tu", limpio, true);
             var turnoUsuario = new

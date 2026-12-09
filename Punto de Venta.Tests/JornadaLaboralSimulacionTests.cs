@@ -724,6 +724,47 @@ namespace Punto_de_Venta.Tests
             Assert.Equal(650m, corteCerrado.TotalEsperado);
         }
 
+        [Fact]
+        public async Task TelemetryService_CalculaHashYEnviaEventosSinBloquear()
+        {
+            string expectedHash = TelemetryService.ComputeHwidHash("RAW-HWID-123");
+            Assert.Equal(24, expectedHash.Length);
+            Assert.Equal(expectedHash.ToLowerInvariant(), expectedHash);
+
+            var capturados = new System.Collections.Concurrent.ConcurrentBag<(string Uri, string Body)>();
+            using var handler = new MockTelemetryHandler(async req =>
+            {
+                string body = req.Content != null ? await req.Content.ReadAsStringAsync() : string.Empty;
+                capturados.Add((req.RequestUri?.ToString() ?? string.Empty, body));
+                return new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK);
+            });
+
+            using (var telemetry = new TelemetryService(() => "RAW-HWID-123", () => true, "http://localhost:7071", handler))
+            {
+                telemetry.Start();
+                telemetry.TrackFeature("venta_completada");
+                await Task.Delay(120);
+                telemetry.StopAndFlush(TimeSpan.FromSeconds(1));
+            }
+
+            Assert.Contains(capturados, x => x.Uri == "http://localhost:7071/api/telemetry" && x.Body.Contains("\"eventName\":\"app_opened\"") && x.Body.Contains($"\"hwidHash\":\"{expectedHash}\"") && x.Body.Contains("\"licenseType\":\"Premium\""));
+            Assert.Contains(capturados, x => x.Body.Contains("\"eventName\":\"venta_completada\""));
+            Assert.Contains(capturados, x => x.Body.Contains("\"eventName\":\"app_closed\""));
+
+            // Verifica modo offline / fallo de red silencioso
+            using var failingHandler = new MockTelemetryHandler(_ => throw new System.Net.Http.HttpRequestException("Sin internet"));
+            using var offlineTelemetry = new TelemetryService(() => "RAW-HWID-123", () => false, "http://localhost:7071", failingHandler);
+            offlineTelemetry.Start();
+            offlineTelemetry.TrackFeature("bascula_f8");
+            offlineTelemetry.StopAndFlush(TimeSpan.FromMilliseconds(300));
+        }
+
+        private sealed class MockTelemetryHandler(Func<System.Net.Http.HttpRequestMessage, Task<System.Net.Http.HttpResponseMessage>> responder) : System.Net.Http.HttpMessageHandler
+        {
+            protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request, System.Threading.CancellationToken cancellationToken)
+                => responder(request);
+        }
+
         public void Dispose()
         {
             SqliteConnection.ClearAllPools();

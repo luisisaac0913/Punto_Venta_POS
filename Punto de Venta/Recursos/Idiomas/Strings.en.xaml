@@ -257,7 +257,7 @@
     <sys:String x:Key="SettingsHelpWebDesc">Download updates, manuals, news, and licenses.</sys:String>
     <sys:String x:Key="SettingsHelpOpenWebBtn">Visit website</sys:String>
     <sys:String x:Key="SettingsHelpCopyBtn">Copy</sys:String>
-    <sys:String x:Key="SettingsHelpVersion">Version 1.0.22 (Production) • Official Active License</sys:String>
+    <sys:String x:Key="SettingsHelpVersion">Version 1.0.23 (Production) • Official Active License</sys:String>
     <sys:String x:Key="PosHoldTooltip">View held sales or pause current sale (F2)</sys:String>
     <sys:String x:Key="PosScaleStatusTooltip">Scale status</sys:String>
     <sys:String x:Key="PosPrinterStatusTooltip">Thermal printer status</sys:String>

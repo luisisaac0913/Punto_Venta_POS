@@ -328,6 +328,7 @@ namespace Punto_de_Venta
                 {
                     return;
                 }
+                App.Telemetry?.TrackFeature("fiado_usado");
                 ReplaceDebtor(pendingDebtor, updatedDebtor);
                 ClearSearchAndSelect(updatedDebtor);
                 UpdateDashboardKPIs();
@@ -368,6 +369,7 @@ namespace Punto_de_Venta
             {
                 return;
             }
+            App.Telemetry?.TrackFeature("fiado_usado");
             DebtorPhoneBox.Focus();
             DebtorPhoneBox.SelectAll();
             Debtors.Add(newDebtor);
@@ -563,6 +565,7 @@ namespace Punto_de_Venta
                     payment,
                     $"Abono de {updatedDebtor.Nombre} de {payment.ToString("C2", culture)} en {metodoTexto}",
                     ventaAbono);
+                App.Telemetry?.TrackFeature("fiado_usado");
                 ReplaceDebtor(oldDebtor, updatedDebtor);
                 SelectDebtor(updatedDebtor);
                 UpdateDashboardKPIs();
